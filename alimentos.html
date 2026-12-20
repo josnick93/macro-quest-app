@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tabla de calorías y macros de alimentos, con buscador · Macro Quest</title>
+    <meta name="description" content="Calorías, proteína, hidratos, grasa y fibra por 100 g de más de 100 alimentos básicos: fruta, verdura, carne, pescado, legumbres, pan y lácteos. Con buscador." />
+    <link rel="canonical" href="https://macroquestapp.com/alimentos" />
+    <meta property="og:image" content="https://macroquestapp.com/img/og.png" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <style>
+      :root { color-scheme: dark; }
+      html { scroll-behavior: smooth; }
+      body { margin: 0; background: oklch(0.11 0.025 258); color: oklch(0.95 0.015 240); font: 15px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
+      main { max-width: 42rem; margin: 0 auto; padding: 24px 16px 48px; }
+      h1 { font-size: 1.6rem; line-height: 1.25; margin: 0 0 4px; }
+      h2 { font-size: 1.1rem; line-height: 1.25; margin: 28px 0 8px; color: oklch(0.72 0.16 250); }
+      a { color: oklch(0.72 0.16 250); }
+      ul, ol { padding-left: 1.2rem; }
+      nav { margin-bottom: 24px; font-size: 0.9rem; }
+      .muted { color: oklch(0.68 0.035 245); font-size: 0.85rem; }
+      .box { border: 1px solid oklch(0.35 0.06 250); background: oklch(0.14 0.035 258); padding: 12px 14px; margin: 12px 0; }
+      table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+      th, td { text-align: left; padding: 6px 4px; border-bottom: 1px solid oklch(0.3 0.04 250); vertical-align: top; }
+      thead th { color: oklch(0.68 0.035 245); font-weight: 600; }
+      tbody th { font-weight: 400; }
+      td.n, th.n { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+      abbr { text-decoration: none; }
+      small { display: block; color: oklch(0.68 0.035 245); font-size: 0.75rem; line-height: 1.4; }
+      small.nota { color: oklch(0.78 0.15 195); }
+      .w { display: none; }
+      @media (min-width: 640px) { .w { display: table-cell; } }
+      #buscador { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+      #buscador[hidden] { display: none; }
+      #buscador label { display: block; font-size: 0.8rem; color: oklch(0.68 0.035 245); }
+      #buscador p { grid-column: 1 / -1; margin: 0; }
+      input, select { box-sizing: border-box; width: 100%; min-height: 44px; margin-top: 4px; padding: 8px 10px; font: inherit; font-size: 16px; color: oklch(0.95 0.015 240); background: oklch(0.11 0.025 258); border: 1px solid oklch(0.35 0.06 250); border-radius: 0; }
+      input:focus, select:focus { outline: 2px solid oklch(0.72 0.16 250); outline-offset: -1px; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <nav><a href="/">← Volver a Macro Quest</a></nav>
+      <h1>Tabla de calorías y macros de alimentos</h1>
+      <p class="muted"><!--n-alimentos--> alimentos básicos, sin marcas, con sus valores por 100 g. Última actualización: 20 de diciembre de 2026</p>
+
+      <p>
+        Son los mismos valores que usa Macro Quest cuando registras algo que no tiene etiqueta: una manzana, una pechuga de pollo, un plato de
+        lentejas. Debajo de cada alimento tienes las calorías de una ración habitual, para hacerte una idea sin sacar la báscula.
+      </p>
+
+      <form id="buscador" class="box" role="search" hidden>
+        <label>Buscar <input id="buscar" type="search" placeholder="Ej.: yogur" autocomplete="off" enterkeyhint="search" /></label>
+        <label>
+          Ordenar
+          <select id="orden">
+            <option value="">Por categorías</option>
+            <option value="kcal-menos">Menos calorías</option>
+            <option value="kcal-mas">Más calorías</option>
+            <option value="proteina">Más proteína</option>
+            <option value="proteina-kcal">Más proteína por caloría</option>
+            <option value="fibra">Más fibra</option>
+          </select>
+        </label>
+        <p id="resumen" class="muted" role="status"></p>
+      </form>
+      <p id="sin-resultados" hidden>
+        Ese alimento no está en la tabla. Si es un producto envasado, en <a href="/">Macro Quest</a> puedes buscarlo por nombre o escanear su
+        código de barras.
+      </p>
+
+      <p><!--indice-categorias--></p>
+      <!--tabla-alimentos-->
+
+      <h2>Cuánto son 100 kcal</h2>
+      <p>
+        El mismo número de calorías ocupa muy distinto en el plato. Por eso un chorro de aceite sin apuntar cambia el día y un tomate de más,
+        no:
+      </p>
+      <!--equivalencias-kcal-->
+
+      <h2>Cuánto hay que comer para llegar a 20 g de proteína</h2>
+      <p>
+        Es una cantidad razonable para una comida. La última columna dice con cuántas calorías viene esa proteína: arriba están las fuentes más
+        «limpias» y abajo, alimentos que tienen proteína pero de los que no conviene depender para llegar a ella.
+      </p>
+      <!--equivalencias-proteina-->
+      <p>Si no sabes cuánta necesitas, está explicado en la <a href="/proteina">guía de la proteína</a>.</p>
+
+      <h2>Cómo leer la tabla</h2>
+      <ul>
+        <li>
+          <strong>Crudo, salvo que el nombre diga otra cosa.</strong> Al cocerse, la pasta, el arroz y las legumbres absorben agua y pesan entre
+          dos y tres veces más: 80 g de arroz crudo (<!--arroz-kcal--> kcal) se quedan en unos <!--arroz-cocido--> g cocidos. Las calorías son las
+          mismas; cambia el peso. La carne y el pescado hacen lo contrario: pierden agua y pesan menos.
+        </li>
+        <li><strong>Solo lo que se come.</strong> Sin piel, hueso, espinas ni cáscara.</li>
+        <li>
+          <strong>Hidratos sin la fibra,</strong> como en las etiquetas europeas. En las tablas de Estados Unidos la fibra va incluida y por eso
+          salen cifras más altas.
+        </li>
+        <li>
+          <strong>Son valores medios.</strong> Un plátano maduro tiene más azúcar que uno verde y la carne cambia según el corte. Una diferencia
+          del 5 o el 10 % es normal y no cambia tu resultado: importa más registrar siempre igual.
+        </li>
+        <li>
+          <strong>En la cerveza y el vino</strong> las calorías no cuadran con los macros porque la mayoría vienen del alcohol, que aporta 7 kcal
+          por gramo.
+        </li>
+        <li><strong>Un guion</strong> significa que ese dato no está disponible, no que sea cero.</li>
+        <li>
+          <strong>Si el producto tiene etiqueta, manda la etiqueta.</strong> En la guía para <a href="/etiquetas">leer una etiqueta</a> tienes en
+          qué fijarte.
+        </li>
+      </ul>
+
+      <h2>De dónde salen los valores</h2>
+      <p>
+        De tablas de composición de referencia y, en alimentos procesados como el chorizo o el queso, de etiquetas habituales. Están redondeados y
+        pasan una comprobación: las calorías tienen que cuadrar con la suma de proteína, hidratos, grasa y fibra. Si ves un error, en
+        <a href="/sobre">Sobre Macro Quest</a> tienes cómo escribirme.
+      </p>
+
+      <h2>Del alimento a tu día</h2>
+      <p>
+        La tabla te dice qué tiene cada cosa; lo que falta es saber cuánto necesitas tú. La <a href="/calculadora">calculadora de calorías y
+        macros</a> te da tu objetivo en un minuto, y en <a href="/">Macro Quest</a> puedes registrar estos alimentos con un toque y ver cuánto te
+        queda.
+      </p>
+
+      <p class="muted">
+        Herramientas: <a href="/calculadora">Calculadora de calorías y macros</a><br />
+        Guías: <a href="/guia">Calorías y macros</a> · <a href="/proteina">Proteína</a> · <a href="/etiquetas">Leer una etiqueta</a> · <a href="/definir-o-volumen">Definir o ganar volumen</a> · <a href="/comer-y-entrenar">Comer y entrenar</a> · <a href="/registrar">Registrar sin agobios</a><br />
+        <a href="/">Empezar con Macro Quest</a> · <a href="/sobre">Sobre Macro Quest</a> · <a href="/privacidad">Privacidad</a> · <a href="/condiciones">Condiciones</a>
+      </p>
+    </main>
+    <script type="module" src="/src/static/foodTable.client.ts"></script>
+  </body>
+</html>
