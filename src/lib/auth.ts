@@ -95,7 +95,7 @@ export function activeAccount(session: SessionInfo | undefined, remembered: Sess
 }
 
 /** El login es una navegación completa: Google y vuelta. */
-export const startLogin = () => location.assign("/api/auth/login");
+export const LOGIN_URL = "/api/auth/login";
 
 async function post(path: string): Promise<void> {
   const res = await fetch(path, { method: "POST", credentials: "same-origin" });
