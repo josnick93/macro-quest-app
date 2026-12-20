@@ -49,7 +49,8 @@ function serviceWorker(): Plugin {
         hash.update(name).update(item.type === "chunk" ? item.code : item.source);
       }
       const publicDir = path.resolve(import.meta.dirname, "public");
-      for (const name of readdirSync(publicDir).sort()) {
+      const publicFiles = readdirSync(publicDir, { withFileTypes: true }).filter((f) => f.isFile()); // img/: imágenes de la portada, no de la app
+      for (const name of publicFiles.map((f) => f.name).sort()) {
         if (name.startsWith("_")) continue; // _headers: configuración del alojamiento
         if (name.endsWith(".html")) continue; // páginas estáticas (legales, guía): Cloudflare redirige /x.html a /x y siempre van a la red
         files.push(`/${name}`);

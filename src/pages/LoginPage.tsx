@@ -45,6 +45,13 @@ const FEATURES: { icon: LucideIcon; title: string; text: string }[] = [
   },
 ];
 
+/** Pantallas de la app con datos inventados (public/img). */
+const SHOTS = [
+  { src: "/img/hoy.webp", title: "Hoy", alt: "Pantalla Hoy: las kcal que quedan, las barras de proteína, carbohidratos y grasa, y las misiones del día" },
+  { src: "/img/progreso.webp", title: "Progreso", alt: "Pantalla Progreso: gráfica del peso con la media de 7 días, el ritmo actual y la fecha estimada del objetivo" },
+  { src: "/img/ficha.webp", title: "Ficha de personaje", alt: "Ficha de personaje: nivel, experiencia y atributos de fuerza, vitalidad, disciplina e inteligencia" },
+];
+
 /** Herramientas que se usan sin cuenta (calculadora.html y alimentos.html). */
 const TOOLS: { href: string; icon: LucideIcon; title: string; text: string }[] = [
   {
@@ -173,6 +180,17 @@ export function LoginPage({ offline, onRetry }: { offline: boolean; onRetry: () 
           </a>
         </p>
       </SystemWindow>
+
+      <Section title="Por dentro">
+        <ul className="-mx-4 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 pb-2">
+          {SHOTS.map((s) => (
+            <li key={s.src} className="w-56 shrink-0 snap-start">
+              <img src={s.src} alt={s.alt} width={600} height={1248} loading="lazy" className="border-border block h-auto w-full border" />
+              <p className="text-muted-foreground mt-2 text-center text-xs">{s.title}</p>
+            </li>
+          ))}
+        </ul>
+      </Section>
 
       <Section title="Qué hace">
         <ul className="space-y-3">

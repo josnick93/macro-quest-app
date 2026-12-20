@@ -19,7 +19,7 @@
     "binding": "ASSETS",
     // Lo que no existe responde 404 con 404.html. Las rutas de la app las lleva a index.html el worker (src/lib/routes.ts).
     "not_found_handling": "404-page",
-    // El worker ve las páginas (rutas de la app y dominio viejo); los archivos con hash de /assets van directos.
-    "run_worker_first": ["/*", "!/assets/*"]
+    // El worker ve las páginas (rutas de la app y dominio viejo); los archivos de /assets y las imágenes van directos.
+    "run_worker_first": ["/*", "!/assets/*", "!/img/*"]
   }
 }
