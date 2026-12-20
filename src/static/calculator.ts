@@ -1,5 +1,5 @@
 import type { Activity, Goal, Profile, Sex, Targets } from "@/lib/types";
-import { ACTIVITY_FACTORS, ACTIVITY_LABELS, calcBMR, calcTargets, calcTDEE, formulaTDEE, goalDeltaKcal, leanMassKg } from "@/lib/nutrition";
+import { ACTIVITY_FACTORS, calcBMR, calcTargets, calcTDEE, formulaTDEE, goalDeltaKcal, leanMassKg } from "@/lib/nutrition";
 import { GOAL_LABELS, scenarios, targetWarnings, type Scenario } from "@/lib/goals";
 import { basicsError, profileFromBasics, type Basics } from "@/lib/welcome";
 
@@ -97,7 +97,7 @@ export function macroShare(t: Targets): { protein: number; carbs: number; fat: n
 
 // ---------- tabla de referencia (se genera al compilar) ----------
 
-const TABLE_ACTIVITIES: Activity[] = ["sedentario", "ligero", "moderado", "alto"];
+const TABLE_ACTIVITIES: [Activity, string][] = [["sedentario", "Sedentaria"], ["ligero", "Ligera"], ["moderado", "Moderada"], ["alto", "Alta"]];
 const TABLE_ROWS: { sex: Sex; title: string; heightCm: number; weights: number[] }[] = [
   { sex: "mujer", title: "Mujer de 30 años y 165 cm", heightCm: 165, weights: [50, 60, 70, 80, 90] },
   { sex: "hombre", title: "Hombre de 30 años y 178 cm", heightCm: 178, weights: [60, 70, 80, 90, 100] },
@@ -106,9 +106,9 @@ const TABLE_ROWS: { sex: Sex; title: string; heightCm: number; weights: number[]
 /** Calorías de mantenimiento orientativas por peso y actividad. */
 export function maintenanceTables(): string {
   return TABLE_ROWS.map(({ sex, title, heightCm, weights }) => {
-    const head = TABLE_ACTIVITIES.map((a) => `<th scope="col" class="n">${ACTIVITY_LABELS[a].replace(/ \(.*\)$/, "")}</th>`).join("");
+    const head = TABLE_ACTIVITIES.map(([, label]) => `<th scope="col" class="n">${label}</th>`).join("");
     const body = weights.map((weightKg) => {
-      const cells = TABLE_ACTIVITIES.map((activity) => {
+      const cells = TABLE_ACTIVITIES.map(([activity]) => {
         const p = profileFromBasics({ sex, age: 30, heightCm, weightKg, activity }, "mantener")!;
         return `<td class="n">${fmt(Math.round(formulaTDEE(p) / 10) * 10)}</td>`;
       });

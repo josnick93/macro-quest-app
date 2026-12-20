@@ -28,6 +28,8 @@ Vite 8 · React 19 · TypeScript 5.9 · Tailwind v4 · react-router-dom 7 · Tan
 src/
   pages/        TodayPage (diario por días, ?fecha=), AddPage (?fecha=&comida=), RecipesPage, ProgressPage (lazy), CharacterPage (/ficha, lazy: ficha de personaje; se abre desde XPBar), ProfilePage,
                 WelcomePage (/bienvenida: primera vez, 3 pasos → perfil y objetivo), LoginPage (página pública y puerta de entrada)
+  static/       Páginas públicas sin React: calculator.ts (/calculadora), foodTable.ts (/alimentos), sus `.client.ts` (lo que corre en el
+                navegador) y render.tsx (texto que el build escribe en el HTML, también la portada)
   components/   progress/ (ventanas de Progreso: peso, informe, calendario), SystemWindow, Sheet, BarcodeScanner (lazy), FoodPicker, MacroRing, XPBar, QuestItem…
   lib/
     types.ts      Modelos (Food, Entry, Recipe, Profile, Weight, Game…)
@@ -46,6 +48,7 @@ src/
     hooks.ts      Hooks React Query sobre los repos
     diary.ts      Copiar entradas, añadido rápido
     foods.ts      Recientes/frecuentes/última cantidad (derivados del diario), raciones, búsqueda unificada
+    routes.ts     Rutas de la app, compartidas con el worker (lo que no esté aquí ni sea un archivo es un 404)
     auth.ts       Sesión (/api/auth/me), cuenta recordada en el dispositivo y puerta de entrada (`gate`)
     syncApi.ts    Protocolo de sincronización, compartido entre la app y el worker (tipos, límites, validación)
     syncStatus.ts Estado visible de la copia en la nube
@@ -96,8 +99,15 @@ worker/         Cloudflare Worker. index.ts: /api/off/search y /api/off/product/
 - Escáner: la cámara en directo en iOS requiere HTTPS; por http en la red local funciona el botón "Hacer foto".
 - Anuncios: un solo banner 320×50 (`AdBanner`) al final de Hoy y Progreso; nunca en Añadir, escáner, bienvenida ni login. El banner solo sale en producción y con `VITE_ADSENSE_CLIENT` + `VITE_ADSENSE_SLOT` al compilar (sin ellos no se carga nada de Google). Con solo `VITE_ADSENSE_CLIENT` se generan `ads.txt` y la etiqueta de verificación del sitio (`google-adsense-account`), que AdSense pide antes de aprobar. El consentimiento RGPD lo muestra AdSense («Privacidad y mensajes»); se reabre desde Perfil → Datos.
 - Donaciones: enlace discreto al final de Perfil («Invítame a un café») con `VITE_DONATE_URL` (`lib/donate.ts`: solo Ko-fi, Buy Me a Coffee o PayPal.me por https). Vacío: no sale nada.
-- Páginas estáticas en `public/` (privacidad, condiciones, `/sobre` y guías: `/guia`, `/proteina`, `/etiquetas`, `/definir-o-volumen`, `/comer-y-entrenar`, `/registrar`): el service worker no las intercepta (`LEGAL` en `sw.template.js`). Una nueva hay que añadirla ahí, en `sitemap.xml` y en `GUIDES` de `LoginPage` si es una guía.
-- Dominio: `macroquestapp.com` (ruta `custom_domain` en `wrangler.jsonc`). El viejo `workers.dev` sigue activo: sin sesión el worker redirige con 301; con sesión la app espera a no tener cambios pendientes y redirige (instalada, avisa para reinstalar). Lógica en `lib/domain.ts` + `DomainMove`. Por eso `run_worker_first` incluye las páginas (`/*` salvo `/assets/*`).
-- Deploy: Cloudflare Workers (`wrangler.jsonc`: worker en `worker/index.ts` para `/api/*`, sirve `dist`, fallback SPA con `not_found_handling`). Build `npm run build`, deploy `npx wrangler deploy`. No usar `_redirects` con `/* /index.html 200`: en Workers se rechaza por bucle.
+- Páginas públicas (se leen sin cuenta y sin JavaScript):
+  - Archivos sueltos en `public/`: privacidad, condiciones, `/sobre` y guías (`/guia`, `/proteina`, `/etiquetas`, `/definir-o-volumen`, `/comer-y-entrenar`, `/registrar`).
+  - `calculadora.html` y `alimentos.html` en la raíz (entradas de Vite): usan el código de la app (`src/static/`). Las marcas `<!--nombre-->` las rellena el build con `src/static/render.tsx`.
+  - Portada: `LoginPage` se escribe en `index.html` al compilar (marca `<!--portada-->`). React la sustituye por la misma, así que no lleva animación de entrada. Con cuenta en el dispositivo (`mq:account`) o al volver del login, un script de `index.html` la oculta.
+  - Una página nueva necesita: descripción y `canonical`, estar en `PAGES` de `sw.template.js` (el service worker no las intercepta), en `sitemap.xml` y en `GUIDES` o `TOOLS` de `LoginPage`. `src/static/pages.test.ts` avisa si falta algo o hay un enlace roto.
+  - `public/img/`: capturas de la portada (datos inventados) e imagen para compartir (`og.jpg`). No se precachean.
+- Rutas: las de la app están en `lib/routes.ts` (el worker las lleva a `index.html`); cualquier otra dirección responde 404 con `public/404.html`. Una ruta nueva en `App.tsx` va también ahí (hay test).
+- `_headers` sin caché larga para `/assets/*` a propósito: la regla se aplicaría también a los 404 y el navegador guardaría el error un año.
+- Dominio: `macroquestapp.com` (ruta `custom_domain` en `wrangler.jsonc`). El viejo `workers.dev` sigue activo: sin sesión el worker redirige con 301; con sesión la app espera a no tener cambios pendientes y redirige (instalada, avisa para reinstalar). Lógica en `lib/domain.ts` + `DomainMove`. Por eso `run_worker_first` incluye las páginas (`/*` salvo `/assets/*` e `/img/*`).
+- Deploy: Cloudflare Workers (`wrangler.jsonc`: worker en `worker/index.ts` para `/api/*`, sirve `dist`). Build `npm run build`, deploy `npx wrangler deploy`. No usar `_redirects` con `/* /index.html 200`: en Workers se rechaza por bucle.
 - Cazador de Fuerza (`../cazador-de-fuerza`, fuerza.macroquestapp.com): app hermana de fuerza con su propio Worker enlazado a esta misma D1. Comparte `users`/`sessions` (misma cuenta de Google; su cookie es `__Host-fq_session`) y guarda sus datos en `fuerza_records`. Aquí solo se LEE esa tabla (`worker/fuerza.ts` → `FuerzaWindow` en Progreso, `lib/fuerzaApi.ts`); allí solo se lee `records`. Un trigger suyo borra `fuerza_records` al borrar la cuenta. Si cambia el esquema de `users`/`sessions`, cambiarlo también allí.
 - Backend futuro: Go o PocketBase en una Orange Pi expuesta con Cloudflare Tunnel.
