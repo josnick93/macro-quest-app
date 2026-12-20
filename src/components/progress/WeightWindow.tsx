@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { SystemWindow } from "@/components/SystemWindow";
 import { Sheet } from "@/components/Sheet";
-import { Seg, signed } from "@/components/ProfileControls";
+import { fmt, Seg, signed } from "@/components/ProfileControls";
 import { addDaysISO, diffDays, formatShortDate } from "@/lib/date";
 import { projectTarget, TREND_MIN_WEIGHINS, weightSeries, weightTrend } from "@/lib/progress";
 import { useProfile, useProfileSet, useRemoveWeight, useSaveProfile, useSaveWeight, useToday, useWeights } from "@/lib/hooks";
@@ -93,7 +93,7 @@ export function WeightWindow() {
                   <Tooltip
                     {...tip}
                     labelFormatter={(x) => formatShortDate(addDaysISO(origin, Number(x)))}
-                    formatter={(v, name) => [`${v} kg`, name === "avg" ? "Media 7 días" : "Pesaje"]}
+                    formatter={(v, name) => [`${fmt(Number(v))} kg`, name === "avg" ? "Media 7 días" : "Pesaje"]}
                   />
                   <Line dataKey="kg" stroke="var(--muted-foreground)" strokeWidth={1} strokeOpacity={0.3} dot={{ r: 2, strokeOpacity: 1 }} isAnimationActive={false} />
                   <Line type="monotone" dataKey="avg" stroke="var(--primary)" strokeWidth={2.5} dot={false} isAnimationActive={false} />
@@ -134,7 +134,7 @@ export function WeightWindow() {
             <li key={w.date} className="flex items-center justify-between py-1.5">
               <span className="text-muted-foreground text-xs">{formatShortDate(w.date)}</span>
               <span className="flex items-center gap-2 tabular-nums">
-                {w.kg} kg
+                {fmt(w.kg)} kg
                 <button aria-label={`Borrar el peso del ${formatShortDate(w.date)}`} className="text-muted-foreground p-2" onClick={() => removeWeight.mutate(w.date)}>
                   <Trash2 className="h-3.5 w-3.5" />
                 </button>
@@ -159,7 +159,7 @@ export function WeightWindow() {
                 inputMode="decimal"
                 className="field font-display text-2xl tabular-nums"
                 value={kg}
-                placeholder={last ? String(last.kg) : "75.0"}
+                placeholder={last ? fmt(last.kg) : "75"}
                 onChange={(e) => setKg(e.target.value)}
               />
             </div>

@@ -98,10 +98,35 @@ describe("rutas y caché", () => {
   });
 });
 
+/** Archivos estáticos como los sirve Cloudflare con `404-page`: lo que no existe es un 404. */
+const assets = {
+  fetch: async (req: Request) => {
+    const { pathname } = new URL(req.url);
+    return pathname === "/" ? new Response("app") : pathname === "/guia" ? new Response("guía") : new Response("no existe", { status: 404 });
+  },
+};
+const env = { ASSETS: assets } as unknown as Parameters<typeof worker.fetch>[1];
+const ctx = { waitUntil: () => {} };
+
+describe("páginas", () => {
+  const get = (path: string) => worker.fetch(new Request(`https://macroquestapp.com${path}`), env, ctx);
+
+  it("las rutas de la app abren index.html", async () => {
+    for (const path of ["/", "/?login=ok", "/progreso", "/progreso/", "/anadir?fecha=2026-12-20&comida=cena"]) {
+      const res = await get(path);
+      expect([path, res.status, await res.text()]).toEqual([path, 200, "app"]);
+    }
+  });
+  it("las páginas estáticas se sirven tal cual", async () => {
+    expect(await (await get("/guia")).text()).toBe("guía");
+  });
+  it("una dirección que no existe es un 404, no la portada", async () => {
+    expect((await get("/no-existe")).status).toBe(404);
+    expect((await get("/progreso/otra-cosa")).status).toBe(404);
+  });
+});
+
 describe("dominio viejo", () => {
-  const assets = { fetch: async () => new Response("app", { status: 200 }) };
-  const env = { ASSETS: assets } as unknown as Parameters<typeof worker.fetch>[1];
-  const ctx = { waitUntil: () => {} };
   const OLD = "https://macro-quest-app.josecaudevilla93.workers.dev";
 
   it("sin sesión redirige a macroquestapp.com con un 301", async () => {

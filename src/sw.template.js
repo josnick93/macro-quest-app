@@ -3,8 +3,8 @@ const CACHE = "mq-__VERSION__";
 const FONTS = "mq-fonts";
 const FILES = "__FILES__";
 const SHELL = "/";
-// Páginas estáticas (legales y guía): siempre de la red, nunca la app.
-const LEGAL = ["/privacidad", "/condiciones", "/guia", "/proteina", "/etiquetas", "/definir-o-volumen", "/comer-y-entrenar", "/registrar", "/sobre"];
+// Páginas públicas con HTML propio (legales, guías, calculadora y tabla de alimentos): siempre de la red, nunca la app.
+const PAGES = ["/privacidad", "/condiciones", "/sobre", "/calculadora", "/alimentos", "/guia", "/proteina", "/etiquetas", "/definir-o-volumen", "/comer-y-entrenar", "/registrar"];
 // ignoreVary: el servidor puede responder con "Vary: Origin" y la petición de la página (crossorigin) no coincidiría.
 const MATCH = { cacheName: CACHE, ignoreVary: true };
 
@@ -55,8 +55,8 @@ self.addEventListener("fetch", (event) => {
   // La API (login incluido, que es una navegación) va siempre a la red.
   if (url.pathname.startsWith("/api/")) return;
 
-  // Páginas legales: HTML propio, no la SPA.
-  if (LEGAL.includes(url.pathname)) return;
+  // Páginas públicas: HTML propio, no la SPA.
+  if (PAGES.includes(url.pathname)) return;
 
   // Navegación: la app es una SPA, cualquier ruta abre el mismo index.html.
   if (req.mode === "navigate") {

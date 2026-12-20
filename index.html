@@ -6,19 +6,35 @@
     <meta name="theme-color" content="#05070D" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <title>Macro Quest</title>
+    <title>Macro Quest: contador de calorías y macros gratis en español</title>
     <meta name="apple-mobile-web-app-title" content="Macro Quest" />
     <meta name="mobile-web-app-capable" content="yes" />
-    <meta name="description" content="Calorías, macros y misiones diarias con nivel, XP y rachas." />
+    <meta name="description" content="Diario de comidas gratis y en español: código de barras, calorías y macros a tu medida, peso y misiones diarias con niveles. Con calculadora sin registro." />
+    <link rel="canonical" href="https://macroquestapp.com/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://macroquestapp.com/" />
+    <meta property="og:title" content="Macro Quest: cuenta calorías y macros como si fuera una partida" />
+    <meta property="og:description" content="Diario de comidas gratis y en español, con misiones, niveles y rachas." />
+    <meta property="og:image" content="https://macroquestapp.com/img/og.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+    <script>
+      // Con cuenta en este dispositivo, o recién hecho el login, se abre la app: la portada no se enseña mientras carga.
+      try {
+        if (localStorage.getItem("mq:account") || /[?&]login=ok(&|$)/.test(location.search)) document.documentElement.className = "con-cuenta";
+      } catch {}
+    </script>
+    <style>
+      .con-cuenta .portada { display: none; }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root"><!--portada--></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

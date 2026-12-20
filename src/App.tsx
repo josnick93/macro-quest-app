@@ -63,6 +63,7 @@ function Shell() {
   const account = useAccount();
   const owner = useSyncOwner();
   const [skipFirstSync, setSkipFirstSync] = useState(false);
+  const [backFromLogin] = useState(() => new URLSearchParams(location.search).get("login") === "ok");
   useLoginResult();
   const onWelcome = pathname === WELCOME;
 
@@ -88,8 +89,14 @@ function Shell() {
   useSyncRunner(account, signedIn && owner.isFetched && !otherAccount);
 
   const access = gate(session.data, rememberedAccount());
-  if (access === "loading") return null;
-  if (access === "login") return <LoginPage offline={offline} onRetry={() => session.refetch()} />;
+  useEffect(() => {
+    // El título largo de index.html es el de la portada.
+    if (access === "open") document.title = "Macro Quest";
+  }, [access]);
+  // Mientras se pregunta por la sesión sigue a la vista la portada que ya venía en el HTML, salvo recién hecho el login
+  // (y en desarrollo, donde no hay cuentas).
+  if (access === "loading" && (backFromLogin || import.meta.env.DEV)) return null;
+  if (access !== "open") return <LoginPage offline={offline} onRetry={() => session.refetch()} />;
   if (otherAccount) return <OtherAccount ownerEmail={owner.data!.email} account={account} />;
   if (profileSet === false) {
     // Sin perfil: antes de pedirlo hay que saber si ya está en la nube (dispositivo nuevo).

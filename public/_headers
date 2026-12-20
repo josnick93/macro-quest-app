@@ -1,4 +1,4 @@
+# Sin regla de caché larga para /assets/*: se aplicaría también a un 404 (un archivo pedido en mitad de un despliegue) y el
+# navegador se guardaría el error. El service worker ya evita volver a descargarlos.
 /sw.js
   Cache-Control: no-cache
-/assets/*
-  Cache-Control: public, max-age=31536000, immutable
