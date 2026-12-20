@@ -5,7 +5,8 @@
  * - Si en España no hay resultados, busca en todo el catálogo.
  * También atiende el login (/api/auth/*, ver auth.ts), la sincronización de datos (/api/sync, ver sync.ts) y los
  * entrenos de Cazador de Fuerza, la app hermana que comparte esta base (/api/fuerza, ver fuerza.ts).
- * Todo lo que no sea /api/* se sirve desde los archivos estáticos de la app.
+ * Lo que no sea /api/* son páginas: las rutas de la app devuelven index.html, los archivos se sirven tal cual y lo que no
+ * existe responde 404 con public/404.html (ver src/lib/routes.ts).
  * En el dominio viejo (workers.dev), las visitas sin sesión se redirigen a macroquestapp.com (ver src/lib/domain.ts).
  */
 import { handleAuth, type AuthEnv } from "./auth";
@@ -13,6 +14,7 @@ import { handleFuerza } from "./fuerza";
 import { json } from "./http";
 import { handleSync } from "./sync";
 import { legacyRedirect } from "../src/lib/domain";
+import { isAppRoute } from "../src/lib/routes";
 import { isBarcode, MAX_REMOTE_QUERY, OFF_CACHE_VERSION, MIN_REMOTE_QUERY, normalizeQuery, productUrl, searchUrl, type SearchScope } from "../src/lib/offApi";
 
 interface Env extends AuthEnv {
@@ -93,7 +95,9 @@ export default {
     const url = new URL(request.url);
     const moved = legacyRedirect(request.method, url, request.headers.get("cookie"));
     if (moved) return Response.redirect(moved, 301);
-    if (!url.pathname.startsWith("/api/")) return env.ASSETS.fetch(request);
+    if (!url.pathname.startsWith("/api/")) {
+      return env.ASSETS.fetch(isAppRoute(url.pathname) ? new Request(new URL("/", url), request) : request);
+    }
     if (url.pathname.startsWith("/api/auth/")) {
       try {
         return await handleAuth(request, env);
