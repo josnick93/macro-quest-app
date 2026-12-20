@@ -9,7 +9,7 @@ export function MacroRing({ consumed, target }: { consumed: number; target: numb
 
   return (
     <div className="relative mx-auto" style={{ width: size, height: size }}>
-      <svg width={size} height={size} className="-rotate-90" aria-hidden="true">
+      <svg width={size} height={size} className="-rotate-90 overflow-visible" aria-hidden="true">
         <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="oklch(0.25 0.04 256)" strokeWidth={stroke} />
         <circle
           cx={size / 2}

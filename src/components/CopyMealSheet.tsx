@@ -45,7 +45,7 @@ export function CopyMealSheet({ date, meal, onCopy, onClose }: Props) {
         <div>
           <label className="label-sys" htmlFor="copy-from">Desde el día</label>
           <input id="copy-from" type="date" className="field" value={from} onChange={(e) => e.target.value && setFrom(e.target.value)} />
-          <p className="text-muted-foreground mt-1 text-[11px] capitalize">{formatLongDate(from)}</p>
+          <p className="text-muted-foreground mt-1 text-[11px] first-letter:uppercase">{formatLongDate(from)}</p>
         </div>
 
         <div className="flex flex-wrap gap-2">

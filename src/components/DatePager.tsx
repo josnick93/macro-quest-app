@@ -10,8 +10,8 @@ export function DatePager({ date, today, onChange }: { date: string; today: stri
         <ChevronLeft className="h-6 w-6" />
       </button>
       <div className="relative min-w-0 flex-1 text-center">
-        <h1 className="font-display truncate text-2xl leading-tight font-bold capitalize">{label}</h1>
-        <p className="text-muted-foreground text-xs capitalize">{label === formatLongDate(date) ? "Cambiar día" : formatLongDate(date)}</p>
+        <h1 className="font-display truncate text-2xl leading-tight font-bold first-letter:uppercase">{label}</h1>
+        <p className="text-muted-foreground text-xs first-letter:uppercase">{label === formatLongDate(date) ? "Cambiar día" : formatLongDate(date)}</p>
         {/* Input invisible encima del título: en iOS abre el calendario nativo */}
         <input
           type="date"
