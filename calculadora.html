@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Calculadora de calorías y macros gratis, sin registro · Macro Quest</title>
+    <meta name="description" content="Calcula cuántas calorías gastas y cuántas comer para perder grasa, mantener o ganar músculo, con proteína, hidratos y grasa. Con las cuentas paso a paso." />
+    <link rel="canonical" href="https://macroquestapp.com/calculadora" />
+    <meta property="og:image" content="https://macroquestapp.com/img/og.png" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <style>
+      :root { color-scheme: dark; }
+      body { margin: 0; background: oklch(0.11 0.025 258); color: oklch(0.95 0.015 240); font: 15px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
+      main { max-width: 42rem; margin: 0 auto; padding: 24px 16px 48px; }
+      h1 { font-size: 1.6rem; line-height: 1.25; margin: 0 0 4px; }
+      h2 { font-size: 1.1rem; line-height: 1.25; margin: 28px 0 8px; color: oklch(0.72 0.16 250); }
+      h3 { font-size: 1rem; line-height: 1.25; margin: 20px 0 8px; }
+      a { color: oklch(0.72 0.16 250); }
+      ul, ol { padding-left: 1.2rem; }
+      nav { margin-bottom: 24px; font-size: 0.9rem; }
+      .muted { color: oklch(0.68 0.035 245); font-size: 0.85rem; }
+      .box { border: 1px solid oklch(0.35 0.06 250); background: oklch(0.14 0.035 258); padding: 12px 14px; margin: 12px 0; }
+      table { width: 100%; border-collapse: collapse; font-size: 0.9rem; margin: 12px 0; }
+      caption { text-align: left; font-weight: 600; padding: 4px; }
+      th, td { text-align: left; padding: 6px 4px; border-bottom: 1px solid oklch(0.3 0.04 250); vertical-align: top; }
+      th { color: oklch(0.68 0.035 245); font-weight: 600; }
+      td.n, th.n { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+      code { font: inherit; color: oklch(0.85 0.1 200); }
+      [hidden] { display: none !important; }
+
+      form { display: grid; gap: 16px; }
+      fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+      legend, .campo { display: block; padding: 0; font-size: 0.85rem; color: oklch(0.68 0.035 245); }
+      .fila { display: grid; gap: 8px; }
+      .dos { grid-template-columns: 1fr 1fr; }
+      .tres { grid-template-columns: 1fr 1fr 1fr; }
+      input, select, button, .boton { box-sizing: border-box; font: inherit; font-size: 16px; }
+      input:not([type]), select { width: 100%; min-height: 48px; margin-top: 4px; padding: 8px 10px; color: oklch(0.95 0.015 240); background: oklch(0.11 0.025 258); border: 1px solid oklch(0.35 0.06 250); border-radius: 0; }
+      input:focus-visible, select:focus-visible, summary:focus-visible { outline: 2px solid oklch(0.72 0.16 250); outline-offset: -1px; }
+      .opcion { position: relative; margin-top: 4px; }
+      .opcion input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+      .opcion span { box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; min-height: 48px; padding: 6px 4px; text-align: center; line-height: 1.3; border: 1px solid oklch(0.35 0.06 250); }
+      .opcion input:checked + span { border-color: oklch(0.72 0.16 250); background: oklch(0.72 0.16 250 / 15%); color: oklch(0.8 0.12 250); }
+      .opcion input:focus-visible + span { outline: 2px solid oklch(0.72 0.16 250); outline-offset: 2px; }
+      .opcion b { font-size: 1.15rem; font-variant-numeric: tabular-nums; color: oklch(0.95 0.015 240); }
+      summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; color: oklch(0.72 0.16 250); }
+      summary::before { content: "+"; width: 1.2rem; }
+      details[open] summary::before { content: "−"; }
+      button, .boton { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 48px; border: 0; font-weight: 600; text-decoration: none; cursor: pointer; color: oklch(0.12 0.03 258); background: oklch(0.72 0.16 250); }
+      input[type="range"] { width: 100%; height: 44px; margin: 0; accent-color: oklch(0.72 0.16 250); }
+      #error, #avisos { color: oklch(0.8 0.14 70); font-size: 0.9rem; margin: 0; }
+      #avisos { margin: 12px 0; }
+      #avisos:empty { display: none; }
+      #resultado { scroll-margin-top: 8px; }
+      #resultado > p:first-child { margin-top: 0; }
+      #resultado.anterior { opacity: 0.4; }
+      .total { margin: 16px 0 8px; text-align: center; }
+      .total b { font-size: 2.8rem; line-height: 1.1; color: oklch(0.72 0.16 250); font-variant-numeric: tabular-nums; }
+      .macros { text-align: center; }
+      .macros b { display: block; font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+      .macros small { color: oklch(0.68 0.035 245); }
+    </style>
+  </head>
+  <body>
+    <main>
+      <nav><a href="/">← Volver a Macro Quest</a></nav>
+      <h1>Calculadora de calorías y macros</h1>
+      <p class="muted">Gratis y sin registro. Las cuentas se hacen en tu navegador: no se envía ni se guarda nada. Última actualización: 20 de diciembre de 2026</p>
+
+      <p>
+        Rellena cinco datos y verás cuánto gastas al día, cuánto comer para perder grasa, mantenerte o ganar músculo, y cómo repartirlo en
+        proteína, hidratos y grasa. Debajo del resultado tienes las cuentas hechas con tus números, para que no te fíes a ciegas.
+      </p>
+
+      <noscript><p class="box">La calculadora necesita JavaScript. Sin él, puedes usar las tablas de más abajo o hacer la cuenta a mano con la <a href="/guia">guía</a>.</p></noscript>
+
+      <form id="datos" class="box" novalidate hidden>
+        <fieldset>
+          <legend>Sexo</legend>
+          <div class="fila dos">
+            <label class="opcion"><input type="radio" name="sexo" value="mujer" /><span>Mujer</span></label>
+            <label class="opcion"><input type="radio" name="sexo" value="hombre" /><span>Hombre</span></label>
+          </div>
+        </fieldset>
+        <div class="fila tres">
+          <label class="campo">Edad (años) <input name="edad" inputmode="numeric" autocomplete="off" /></label>
+          <label class="campo">Altura (cm) <input name="altura" inputmode="decimal" autocomplete="off" /></label>
+          <label class="campo">Peso (kg) <input name="peso" inputmode="decimal" autocomplete="off" /></label>
+        </div>
+        <label class="campo">
+          Actividad
+          <select name="actividad">
+            <option value="">Elige la que más se parezca</option>
+            <option value="sedentario">Sedentaria: sentado, sin ejercicio</option>
+            <option value="ligero">Ligera: ejercicio 1-3 días</option>
+            <option value="moderado">Moderada: entreno 3-5 días</option>
+            <option value="alto">Alta: entreno fuerte 6-7 días</option>
+            <option value="muy_alto">Muy alta: trabajo físico o doble sesión</option>
+          </select>
+        </label>
+        <details>
+          <summary>Afinar (opcional)</summary>
+          <div class="fila tres">
+            <label class="campo">Grasa corporal (%) <input name="grasa-corporal" inputmode="decimal" autocomplete="off" placeholder="–" /></label>
+            <label class="campo">Proteína (g por kg) <input name="proteina" inputmode="decimal" autocomplete="off" placeholder="2" /></label>
+            <label class="campo">Grasa (% de kcal) <input name="grasa" inputmode="decimal" autocomplete="off" placeholder="25" /></label>
+          </div>
+          <p class="muted">
+            Si sabes tu porcentaje de grasa, el cálculo usa tu masa magra y afina más. Los otros dos campos cambian el reparto de macros; vacíos,
+            se usan 2 g de proteína por kilo y un 25 % de grasa.
+          </p>
+        </details>
+        <p id="error" role="alert" hidden></p>
+        <button type="submit">Calcular</button>
+      </form>
+
+      <section id="resultado" class="box" aria-label="Resultado" hidden>
+        <p>En reposo gastas <strong id="basal"></strong> kcal y, con tu actividad, <strong id="gasto"></strong> kcal al día. Elige qué quieres hacer:</p>
+        <fieldset id="objetivos">
+          <div class="fila tres">
+            <label class="opcion"><input type="radio" name="objetivo" value="perder" /><span>Perder grasa <b id="kcal-perder"></b></span></label>
+            <label class="opcion"><input type="radio" name="objetivo" value="mantener" checked /><span>Mantener <b id="kcal-mantener"></b></span></label>
+            <label class="opcion"><input type="radio" name="objetivo" value="ganar" /><span>Ganar músculo <b id="kcal-ganar"></b></span></label>
+          </div>
+        </fieldset>
+        <label id="campo-ritmo" class="campo" style="margin-top: 12px" hidden>
+          Ritmo: <output id="ritmo-texto" for="ritmo"></output>
+          <input id="ritmo" type="range" min="0.05" max="1.2" step="0.05" />
+        </label>
+        <div aria-live="polite">
+          <p class="total"><b id="kcal"></b> kcal al día</p>
+          <div class="fila tres macros">
+            <div><b id="protein" style="color: oklch(0.78 0.15 195)"></b> proteína<br /><small id="protein-pct"></small></div>
+            <div><b id="carbs" style="color: oklch(0.82 0.16 90)"></b> hidratos<br /><small id="carbs-pct"></small></div>
+            <div><b id="fat" style="color: oklch(0.72 0.17 330)"></b> grasa<br /><small id="fat-pct"></small></div>
+          </div>
+          <ul id="avisos"></ul>
+        </div>
+        <h3>Las cuentas, paso a paso</h3>
+        <table><tbody id="pasos"></tbody></table>
+        <p>Saber el número es la parte fácil; lo que funciona es llevar la cuenta. Macro Quest te dice cuánto te queda en cada momento del día.</p>
+        <a class="boton" href="/">Llevar la cuenta con Macro Quest</a>
+      </section>
+
+      <h2>Qué nivel de actividad elegir</h2>
+      <p>
+        Es el dato que más cambia el resultado y en el que más nos equivocamos, casi siempre hacia arriba. Piensa en una semana normal, no en tu
+        mejor semana:
+      </p>
+      <table>
+        <thead>
+          <tr><th scope="col">Nivel</th><th scope="col">Cómo es tu semana</th><th scope="col" class="n">Factor</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Sedentaria</td><td>Trabajas sentado, vas en coche y no haces ejercicio</td><td class="n">× 1,2</td></tr>
+          <tr><td>Ligera</td><td>Trabajas sentado pero caminas a diario o haces ejercicio suave 1-3 días</td><td class="n">× 1,375</td></tr>
+          <tr><td>Moderada</td><td>Entrenas de verdad 3-5 días o pasas buena parte del día de pie</td><td class="n">× 1,55</td></tr>
+          <tr><td>Alta</td><td>Entrenas fuerte casi a diario y además te mueves</td><td class="n">× 1,725</td></tr>
+          <tr><td>Muy alta</td><td>Trabajo físico duro, o dos sesiones de entreno al día</td><td class="n">× 1,9</td></tr>
+        </tbody>
+      </table>
+      <p>
+        Si dudas entre dos, elige el más bajo. Con un trabajo de oficina y tres tardes de gimnasio estás entre «ligera» y «moderada»: empieza por
+        ligera y corrige con lo que diga la báscula. Y no sumes aparte las calorías del reloj o de la cinta: el ejercicio ya va incluido en el
+        nivel.
+      </p>
+
+      <h2>Calorías de mantenimiento orientativas</h2>
+      <p>Para hacerte una idea sin rellenar nada. Son las calorías con las que el peso se queda estable, redondeadas a la decena:</p>
+      <!--tablas-mantenimiento-->
+      <p>
+        El peso y la actividad mandan. La altura y la edad mueven poco: 10 cm más suman entre 75 y 110 kcal al día, y 10 años más restan entre 60
+        y 85.
+      </p>
+
+      <h2>Qué hacer con el resultado</h2>
+      <ol>
+        <li><strong>Pruébalo dos o tres semanas.</strong> Antes de eso, lo que ves en la báscula es sobre todo agua.</li>
+        <li><strong>Pésate varios días y compara medias,</strong> no pesajes sueltos: la de esta semana contra la de la anterior.</li>
+        <li>
+          <strong>Corrige poco.</strong> Si el peso no se mueve como esperabas, cambia 100 o 200 kcal y vuelve a esperar dos semanas. Recortar de
+          golpe suele acabar en abandono.
+        </li>
+        <li><strong>Recalcula</strong> cuando hayas cambiado unos 5 kg o si cambia tu rutina: con menos peso se gasta menos.</li>
+      </ol>
+      <p>
+        Si no tienes claro si te toca perder grasa o ganar músculo, tienes una guía para decidirlo:
+        <a href="/definir-o-volumen">definir o ganar volumen</a>.
+      </p>
+
+      <h2>Por qué otra calculadora te da otro número</h2>
+      <ul>
+        <li>
+          <strong>Usa otra fórmula.</strong> Para un hombre de 30 años, 80 kg y 180 cm, el gasto en reposo sale de 1780 kcal con Mifflin-St Jeor
+          (la de esta página), 1854 con Harris-Benedict revisada y 1752 con Katch-McArdle si tiene un 20 % de grasa. Son diferencias pequeñas.
+        </li>
+        <li>
+          <strong>Entiende la actividad de otra forma.</strong> Aquí está casi toda la diferencia: pasar de «ligera» a «moderada» en ese mismo
+          hombre son unas 310 kcal al día.
+        </li>
+        <li><strong>Propone otro ritmo.</strong> Aquí se parte de un 0,5 % del peso por semana para perder y un 0,25 % para ganar, y puedes cambiarlo con la barra.</li>
+      </ul>
+      <p>
+        Ninguna fórmula conoce tu cuerpo: en la mayoría de la gente aciertan con un margen de un 10 %, que pueden ser 200 kcal arriba o abajo. Por
+        eso lo importante no es la calculadora que uses, sino ajustar después con tus propios datos. Macro Quest lo hace solo: con dos semanas de
+        comidas y pesajes calcula tu gasto real.
+      </p>
+
+      <h2>Cuándo no usarla</h2>
+      <p>
+        El cálculo está pensado para personas adultas y sanas. No sirve durante el embarazo o la lactancia, en menores de edad, con enfermedades
+        que afecten al metabolismo, ni si tienes o has tenido una relación difícil con la comida: en esos casos, habla antes con un médico o un
+        dietista-nutricionista. El resultado es informativo y no sustituye su consejo.
+      </p>
+
+      <p class="muted">
+        Herramientas: <a href="/alimentos">Tabla de calorías de alimentos</a><br />
+        Guías: <a href="/guia">Calorías y macros</a> · <a href="/proteina">Proteína</a> · <a href="/etiquetas">Leer una etiqueta</a> · <a href="/definir-o-volumen">Definir o ganar volumen</a> · <a href="/comer-y-entrenar">Comer y entrenar</a> · <a href="/registrar">Registrar sin agobios</a><br />
+        <a href="/">Empezar con Macro Quest</a> · <a href="/sobre">Sobre Macro Quest</a> · <a href="/privacidad">Privacidad</a> · <a href="/condiciones">Condiciones</a>
+      </p>
+    </main>
+    <script type="module" src="/src/static/calculator.client.ts"></script>
+  </body>
+</html>
