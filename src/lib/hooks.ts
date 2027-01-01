@@ -166,6 +166,8 @@ export interface FoodLibrary {
   basics: Food[];
   /** Lo que se busca en local: almacén + básicos + recetas. */
   local: Food[];
+  /** El diario ya se ha leído: unos `recents` vacíos significan que no hay nada registrado. */
+  loaded: boolean;
 }
 
 export function useFoodLibrary(): FoodLibrary {
@@ -173,7 +175,7 @@ export function useFoodLibrary(): FoodLibrary {
   const { data: foods } = useFoods();
   const { data: recipes } = useRecipes();
   const { data: favIds } = useFavoriteIds();
-  const { data: entries } = useDiaryRange(addDaysISO(today, -STATS_DAYS), today);
+  const { data: entries, isFetched: loaded } = useDiaryRange(addDaysISO(today, -STATS_DAYS), today);
   return useMemo(() => {
     const all = withBasics(foods);
     const known = knownFoods(all, recipes);
@@ -189,8 +191,9 @@ export function useFoodLibrary(): FoodLibrary {
       recipes: recipeFoods,
       basics: all.filter((f) => f.source === "basic"),
       local: [...all, ...recipeFoods],
+      loaded,
     };
-  }, [foods, recipes, favIds, entries]);
+  }, [foods, recipes, favIds, entries, loaded]);
 }
 
 export function useRecipes() {

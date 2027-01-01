@@ -69,7 +69,7 @@ export function TodayPage() {
   const dayQ = useDay(date);
   const entries = dayQ.data;
   const { data: previous } = useDay(prevDate);
-  const { data: game } = useGame();
+  const { data: game, isFetched: gameLoaded } = useGame();
   const { data: settings } = useSettings();
   const addEntries = useAddEntries();
   const putEntries = usePutEntries();
@@ -81,6 +81,8 @@ export function TodayPage() {
   const totals = totalsFor(entries);
   const quests = dailyQuests(entries, totals, targets);
   const isFuture = date > today;
+  // Nunca ha registrado nada: los días con entradas quedan en `activeDays`.
+  const isNew = date === today && gameLoaded && dayQ.isFetched && game.activeDays.length === 0 && entries.length === 0;
 
   const { weekly, extras } = useGameExtras(today);
   const { streak, shieldReady } = shieldedStreak(game.activeDays, today);
@@ -145,6 +147,18 @@ export function TodayPage() {
           <Link to="/bienvenida" className="btn-primary mt-3 min-h-11 w-full">
             Configurar mi objetivo
           </Link>
+        </SystemWindow>
+      )}
+
+      {isNew && profileSet && (
+        <SystemWindow title="Primera misión" scan={false}>
+          <p className="text-sm">Apunta lo último que hayas comido. Con una cosa basta para empezar la racha.</p>
+          <Link to={addLink()} className="btn-primary mt-3 min-h-12 w-full">
+            <Plus className="h-5 w-5" aria-hidden="true" /> Apuntar mi primera comida
+          </Link>
+          <button className="btn-ghost mt-2 min-h-11 w-full text-xs" onClick={() => setPanel({ type: "quick", meal: defaultMeal() })}>
+            <Zap className="h-4 w-4" aria-hidden="true" /> Solo sé las calorías
+          </button>
         </SystemWindow>
       )}
 

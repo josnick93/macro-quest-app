@@ -43,6 +43,7 @@ src/
     off.ts        Cliente Open Food Facts (ODbL): pregunta a /api/off/* (worker) y, si no existe o falla, a OFF directo. Mínimo 3 letras
     offApi.ts     URLs y validación de OFF, compartidas entre la app y el worker
     basicFoods.ts Alimentos básicos sin marca incluidos en la app (id `base:<nombre>`, no cambiar ids publicados); una corrección del usuario los sustituye (`withBasics`)
+    starters.ts   Alimentos comunes (ids de básicos, según la comida) que Añadir ofrece con menos de 5 recientes
     stores.ts     Supermercados habituales (ajuste `stores`): sus productos y marcas propias salen primero al buscar en OFF
     ads.ts        Banner de AdSense (carga del script, aviso de consentimiento); adsConfig.ts: validación de IDs y ads.txt (también lo usa el build)
     hooks.ts      Hooks React Query sobre los repos
@@ -78,6 +79,7 @@ worker/         Cloudflare Worker. index.ts: /api/off/search y /api/off/product/
   - Límite del plan gratuito de D1: 50 consultas por petición; por eso los cambios se guardan en una sola sentencia (`json_each`).
 - Perfil (desde el esquema v3): ritmo en kg/semana (`rateKgWeek`), medidas y % de grasa opcionales, `tdeeOverride` (gasto medido) y `weekdayKcal` (ajuste por día). Leer siempre con `normalizeProfile`.
 - Sin perfil guardado (`isProfileSet` falso) la app lleva a `/bienvenida`; «Ahora no» vale solo esa sesión y Hoy avisa de que las kcal son de ejemplo. Nunca guardar el perfil de ejemplo por efecto secundario.
+- Primera comida: la bienvenida acaba en Añadir y Hoy muestra «Primera misión» mientras no se haya registrado nada nunca (`game.activeDays` vacío).
 - El pesaje más reciente actualiza `profile.weightKg` (y cambiar el peso en Perfil registra un pesaje).
 - Avisos de salud del plan: informativos y en ámbar, nunca bloquean.
 - Juego (esquema v4): `achievements` guarda id → fecha de cada logro. La racha con escudo y las misiones semanales no guardan nada: se derivan de los días activos, el diario y los pesajes. Toda recompensa nueva necesita su XP en `awardXp` (xp.ts), o no se contará al unir dos dispositivos.
