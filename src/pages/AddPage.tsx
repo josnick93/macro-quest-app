@@ -13,8 +13,10 @@ import { MEALS } from "@/lib/types";
 import { isISODate, relativeDayLabel } from "@/lib/date";
 import { defaultQuantity, formatQuantity, quantityGrams, RECIPE_PREFIX } from "@/lib/foods";
 import { totalsFor } from "@/lib/nutrition";
+import { starterFoods } from "@/lib/starters";
 import {
   useAddEntries,
+  useDay,
   useFoodLibrary,
   useRememberFood,
   useRemoveEntries,
@@ -48,6 +50,9 @@ export function AddPage() {
   const date = isISODate(paramDate) ? paramDate : today;
 
   const lib = useFoodLibrary();
+  const { data: dayEntries } = useDay(date);
+  const starters = lib.loaded ? starterFoods(meal, lib.recents, lib.basics) : [];
+  const isFirst = lib.loaded && lib.recents.length === 0 && dayEntries.length === 0;
   const [selected, setSelected] = useState<{ food: Food; fromScan: boolean } | null>(null);
   const [form, setForm] = useState<{ food?: Food; barcode?: string } | null>(null);
   const [savedMeal, setSavedMeal] = useState<SavedMeal | null>(null);
@@ -68,6 +73,7 @@ export function AddPage() {
     setSession((s) => [...s, ...added]);
     const ids = new Set(added.map((e) => e.id));
     toast.success(message, {
+      description: isFirst && date === today ? "Primera comida del día: 1/3 para la misión de hoy" : undefined,
       action: {
         label: "Deshacer",
         onClick: () => {
@@ -91,7 +97,7 @@ export function AddPage() {
       <header className="px-1">
         <h1 className="font-display text-2xl font-bold">Añadir a {mealLabel(meal).toLowerCase()}</h1>
         <p className="text-muted-foreground text-xs">
-          {relativeDayLabel(date, today)} · Toca un alimento para elegir cantidad, o «+» para repetir la habitual
+          {relativeDayLabel(date, today)} · Toca un alimento para elegir cantidad, o «+» para {isFirst ? "añadir la que pone" : "repetir la habitual"}
         </p>
       </header>
 
@@ -102,6 +108,7 @@ export function AddPage() {
           onCreateFood={(barcode) => setForm(barcode ? { barcode } : {})}
           onPickSavedMeal={setSavedMeal}
           scanResume={scanResume}
+          starters={starters}
         />
       </SystemWindow>
 

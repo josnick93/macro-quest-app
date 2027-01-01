@@ -44,11 +44,13 @@ interface Props {
   onPickSavedMeal?: (meal: SavedMeal) => void;
   /** Al cambiar, reabre el escáner si el escaneo continuo está activo y lo último vino del escáner. */
   scanResume?: number;
+  /** Alimentos comunes que se ofrecen en Recientes mientras hay poco historial. */
+  starters?: Food[];
 }
 
 type RemoteState = "idle" | "loading" | "offline" | "error";
 
-export function FoodPicker({ mode = "diary", onPick, onQuickAdd, onCreateFood, onPickSavedMeal, scanResume }: Props) {
+export function FoodPicker({ mode = "diary", onPick, onQuickAdd, onCreateFood, onPickSavedMeal, scanResume, starters = [] }: Props) {
   const diary = mode === "diary";
   const [q, setQ] = useState("");
   const [hits, setHits] = useState<OffHit[]>([]);
@@ -62,6 +64,7 @@ export function FoodPicker({ mode = "diary", onPick, onQuickAdd, onCreateFood, o
   const [tab, setTab] = useState<Tab>("recientes");
   const term = q.trim();
   const searching = term.length >= 2;
+  const showStarters = tab === "recientes" && starters.length > 0;
 
   // Búsqueda remota con debounce; los resultados locales se muestran al instante.
   useEffect(() => {
@@ -199,7 +202,7 @@ export function FoodPicker({ mode = "diary", onPick, onQuickAdd, onCreateFood, o
       <button className="btn-primary min-h-14 w-full text-base" onClick={() => setScanning(true)}>
         <ScanBarcode className="h-6 w-6" /> Escanear código de barras
       </button>
-      {diary && (
+      {diary && !(starters.length > 0 && lib.recents.length === 0) && (
         <label className="text-muted-foreground flex min-h-11 items-center gap-2 text-xs">
           <input
             type="checkbox"
@@ -305,10 +308,18 @@ export function FoodPicker({ mode = "diary", onPick, onQuickAdd, onCreateFood, o
           <p className="text-muted-foreground mt-2 text-[11px]">Valores medios por 100 g en crudo salvo que se indique. Puedes corregir cualquiera.</p>
         </div>
       ) : (
-        <ul className="divide-border/40 divide-y">{tabFoods[tab].map(row)}</ul>
+        <>
+          <ul className="divide-border/40 divide-y">{tabFoods[tab].map(row)}</ul>
+          {showStarters && (
+            <section>
+              <h3 className="label-sys mt-2">Para empezar</h3>
+              <ul className="divide-border/40 divide-y">{starters.map(row)}</ul>
+            </section>
+          )}
+        </>
       )}
 
-      {!searching && (tab === "comidas" ? savedMeals.length === 0 : tabFoods[tab].length === 0) && (
+      {!searching && !showStarters && (tab === "comidas" ? savedMeals.length === 0 : tabFoods[tab].length === 0) && (
         <p className="text-muted-foreground py-4 text-center text-sm">{emptyText[tab]}</p>
       )}
 
