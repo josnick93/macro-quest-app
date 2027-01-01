@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 import { ArrowLeft, ArrowRight, TriangleAlert } from "lucide-react";
-import { toast } from "sonner";
 import { SystemWindow } from "@/components/SystemWindow";
 import { Num, ScenarioCard, Seg } from "@/components/ProfileControls";
 import type { Activity, Goal, Sex } from "@/lib/types";
@@ -53,12 +52,11 @@ export function WelcomePage() {
     setStep((s) => s + 1);
   };
 
-  const finish = async () => {
+  const finish = async (to: "/" | "/anadir") => {
     if (!preview || !goal) return;
     await save.mutateAsync(preview);
     await saveWeight.mutateAsync({ date: todayISO(), kg: preview.weightKg });
-    toast.success("Objetivo configurado");
-    navigate("/", { replace: true });
+    navigate(to, { replace: true });
   };
 
   return (
@@ -164,6 +162,12 @@ export function WelcomePage() {
         </SystemWindow>
       )}
 
+      {step === 2 && (
+        <button type="button" className="btn-primary min-h-14 w-full text-base" onClick={() => finish("/anadir")} disabled={save.isPending}>
+          Apuntar mi primera comida <ArrowRight className="h-5 w-5" />
+        </button>
+      )}
+
       <div className="grid grid-cols-2 gap-2">
         {step === 0 ? (
           <button
@@ -186,8 +190,8 @@ export function WelcomePage() {
             Siguiente <ArrowRight className="h-4 w-4" />
           </button>
         ) : (
-          <button type="button" className="btn-primary min-h-12" onClick={finish} disabled={save.isPending}>
-            Empezar
+          <button type="button" className="btn-ghost min-h-12" onClick={() => finish("/")} disabled={save.isPending}>
+            Ver mi diario
           </button>
         )}
       </div>
